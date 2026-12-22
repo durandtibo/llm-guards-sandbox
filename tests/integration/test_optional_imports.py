@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import pytest
+from coola.utils.imports import MissingPackageError
 
 from llmguards.testing.marks import nemoguardrails_available, nemoguardrails_not_available
-from llmguards.utils.imports import MissingPackageError, check_nemoguardrails
+from llmguards.utils.imports import check_nemoguardrails
 
 #########################################
 #     Tests for check_nemoguardrails    #

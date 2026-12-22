@@ -8,7 +8,7 @@ from __future__ import annotations
 
 __all__ = ["check_nemoguardrails", "is_nemoguardrails_available"]
 
-from llmguards.utils.imports.package import (
+from coola.utils.imports import (
     availability_cache,
     module_available,
     raise_package_missing_error,

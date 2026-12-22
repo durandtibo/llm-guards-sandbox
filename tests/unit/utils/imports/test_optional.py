@@ -4,13 +4,9 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+from coola.utils.imports import MissingPackageError, clear_availability_caches
 
-from llmguards.utils.imports import (
-    MissingPackageError,
-    check_nemoguardrails,
-    clear_availability_caches,
-    is_nemoguardrails_available,
-)
+from llmguards.utils.imports import check_nemoguardrails, is_nemoguardrails_available
 
 if TYPE_CHECKING:
     from collections.abc import Generator
