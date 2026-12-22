@@ -1,0 +1,6 @@
+tasklib:
+  package:
+    name: llmguards
+  groups:
+    install: dev,docs
+    update: dev,docs
