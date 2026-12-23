@@ -4,13 +4,12 @@ import asyncio
 
 import pytest
 from langchain.agents.middleware import AgentState
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langgraph.runtime import Runtime
 
 from llmguard.langchain.jailbreak import (
-    DEFAULT_BLOCKED_MESSAGE,
+    JAILBREAK_BLOCKED_MESSAGE,
     JailbreakGuardrailMiddleware,
-    _get_user_text,
 )
 
 
@@ -46,34 +45,6 @@ def make_state(*messages: AnyMessage) -> AgentState:
     return AgentState(messages=list(messages))
 
 
-###########################################
-#     Tests for _get_user_text            #
-###########################################
-
-
-def test_get_user_text_human_message() -> None:
-    assert _get_user_text(make_state(HumanMessage("hello"))) == "hello"
-
-
-def test_get_user_text_uses_last_message() -> None:
-    state = make_state(HumanMessage("first"), AIMessage("answer"), HumanMessage("second"))
-    assert _get_user_text(state) == "second"
-
-
-def test_get_user_text_content_blocks() -> None:
-    message = HumanMessage(content=[{"type": "text", "text": "a"}, {"type": "text", "text": "b"}])
-    assert _get_user_text(make_state(message)) == "ab"
-
-
-def test_get_user_text_empty_messages() -> None:
-    assert _get_user_text(make_state()) is None
-
-
-@pytest.mark.parametrize("message", [AIMessage("hi"), SystemMessage("rules")])
-def test_get_user_text_not_user_message(message: AnyMessage) -> None:
-    assert _get_user_text(make_state(HumanMessage("hello"), message)) is None
-
-
 #################################################
 #     Tests for JailbreakGuardrailMiddleware    #
 #################################################
@@ -83,7 +54,7 @@ def test_init_defaults() -> None:
     detector = StubDetector()
     middleware = JailbreakGuardrailMiddleware(detector)
     assert middleware.detector is detector
-    assert middleware.blocked_message == DEFAULT_BLOCKED_MESSAGE
+    assert middleware.blocked_message == JAILBREAK_BLOCKED_MESSAGE
 
 
 def test_init_custom_blocked_message() -> None:
@@ -96,7 +67,7 @@ def test_before_agent_blocks_jailbreak() -> None:
     result = JailbreakGuardrailMiddleware(StubDetector()).before_agent(
         make_state(HumanMessage("bad")), runtime=RUNTIME
     )
-    assert result == {"messages": [AIMessage(DEFAULT_BLOCKED_MESSAGE)], "jump_to": "end"}
+    assert result == {"messages": [AIMessage(JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
 
 
 def test_before_agent_custom_blocked_message() -> None:
@@ -141,7 +112,7 @@ def test_abefore_agent_blocks_jailbreak() -> None:
             make_state(HumanMessage("bad")), runtime=RUNTIME
         )
     )
-    assert result == {"messages": [AIMessage(DEFAULT_BLOCKED_MESSAGE)], "jump_to": "end"}
+    assert result == {"messages": [AIMessage(JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
 
 
 def test_abefore_agent_allows_safe_message() -> None:

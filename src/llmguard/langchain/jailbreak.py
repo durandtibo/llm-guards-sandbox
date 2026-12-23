@@ -2,17 +2,19 @@ r"""Implement a jailbreak guardrail for ``langchain`` agents."""
 
 from __future__ import annotations
 
-__all__ = ["DEFAULT_BLOCKED_MESSAGE", "JailbreakDetector", "JailbreakGuardrailMiddleware"]
+__all__ = ["JAILBREAK_BLOCKED_MESSAGE", "JailbreakDetector", "JailbreakGuardrailMiddleware"]
 
 from typing import TYPE_CHECKING, Any, Protocol
 
 from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage
+
+from llmguard.utils.langchain import get_user_text
 
 if TYPE_CHECKING:
     from langgraph.runtime import Runtime
 
-DEFAULT_BLOCKED_MESSAGE = "I can't help with that request."
+JAILBREAK_BLOCKED_MESSAGE = "I can't help with that request."
 
 
 class JailbreakDetector(Protocol):
@@ -79,7 +81,10 @@ class JailbreakGuardrailMiddleware(AgentMiddleware):
     """
 
     def __init__(
-        self, detector: JailbreakDetector, *, blocked_message: str = DEFAULT_BLOCKED_MESSAGE
+        self,
+        detector: JailbreakDetector,
+        *,
+        blocked_message: str = JAILBREAK_BLOCKED_MESSAGE,
     ) -> None:
         super().__init__()
         self.detector = detector
@@ -88,7 +93,7 @@ class JailbreakGuardrailMiddleware(AgentMiddleware):
     @hook_config(can_jump_to=["end"])
     def before_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
         del runtime  # unused
-        text = _get_user_text(state)
+        text = get_user_text(state)
         if text is not None and self.detector.detect(text):
             return self._block()
         return None
@@ -96,7 +101,7 @@ class JailbreakGuardrailMiddleware(AgentMiddleware):
     @hook_config(can_jump_to=["end"])
     async def abefore_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
         del runtime  # unused
-        text = _get_user_text(state)
+        text = get_user_text(state)
         if text is not None and await self.detector.adetect(text):
             return self._block()
         return None
@@ -108,19 +113,3 @@ class JailbreakGuardrailMiddleware(AgentMiddleware):
             The state update.
         """
         return {"messages": [AIMessage(self.blocked_message)], "jump_to": "end"}
-
-
-def _get_user_text(state: AgentState) -> str | None:
-    r"""Get the text of the last message if it is a user message.
-
-    Args:
-        state: The state of the agent.
-
-    Returns:
-        The text of the last message, or ``None`` if there is no
-            message or the last message is not a user message.
-    """
-    messages = state["messages"]
-    if not messages or not isinstance(messages[-1], HumanMessage):
-        return None
-    return messages[-1].text
