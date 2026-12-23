@@ -44,7 +44,14 @@ classifiers = [
 
 requires-python = ">=3.11"
 
-dependencies = ["coola>=2.0,<3.0"]
+dependencies = [
+  "coola>=2.0,<3.0",
+  "langchain-core>=1.9,<2.0",
+  "langchain>=1.7,<2.0",
+  "langgraph>=1.3,<2.0",
+  "pydantic >=2.14,<3.0",
+  "rich >=15.0,<16.0",
+]
 
 [project.optional-dependencies]
 nemoguardrails = ["nemoguardrails>=0.25,<1.0"]
