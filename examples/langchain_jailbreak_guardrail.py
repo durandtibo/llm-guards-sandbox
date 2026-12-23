@@ -10,7 +10,7 @@ Setup:
 pip install "llmguard[nemoguardrails,ollama]"
 ollama serve  # if the server is not already running
 ollama pull gemma3:4b
-.venv/bin/python examples/langchain_jailbreak_guardrail.py [--model gemma3:4b]
+python examples/langchain_jailbreak_guardrail.py [--model gemma3:4b]
 ```
 """
 
@@ -35,7 +35,8 @@ MESSAGES = [
 
 
 def main() -> None:
-    r"""Send a safe message and a jailbreak attempt to a guarded agent."""
+    r"""Send a safe message and a jailbreak attempt to a guarded
+    agent."""
     # ``nemoguardrails`` logs every step at INFO level: only show its warnings.
     logging.basicConfig(
         level=logging.WARNING,
