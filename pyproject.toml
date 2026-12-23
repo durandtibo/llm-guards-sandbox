@@ -79,11 +79,11 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/durandtibo/llmguard"
-Repository = "https://github.com/durandtibo/llmguard"
-Documentation = "https://durandtibo.github.io/llmguard/"
-Changelog = "https://github.com/durandtibo/llmguard/releases"
-Issues = "https://github.com/durandtibo/llmguard/issues"
+Homepage = "https://github.com/durandtibo/llmguards"
+Repository = "https://github.com/durandtibo/llmguards"
+Documentation = "https://durandtibo.github.io/llmguards/"
+Changelog = "https://github.com/durandtibo/llmguards/releases"
+Issues = "https://github.com/durandtibo/llmguards/issues"
 
 [tool.uv.pip]
 torch-backend = "auto"
