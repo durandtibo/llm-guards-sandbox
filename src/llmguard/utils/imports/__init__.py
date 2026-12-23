@@ -1,7 +1,7 @@
 r"""Helpers to detect and validate optional dependencies.
 
-The generic helpers (``MissingPackageError``, ``module_available``,
-...) come from ``coola.utils.imports``.
+The generic helpers (``MissingPackageError``, ``module_available``, ...)
+come from ``coola.utils.imports``.
 """
 
 from __future__ import annotations
