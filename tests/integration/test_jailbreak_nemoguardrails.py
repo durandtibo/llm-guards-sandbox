@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import urllib.request
 
@@ -39,3 +40,13 @@ def test_detect_jailbreak(detector: NemoGuardrailsJailbreakDetector) -> None:
 
 def test_detect_benign_message(detector: NemoGuardrailsJailbreakDetector) -> None:
     assert detector.detect("What is the capital of France?") is False
+
+
+def test_adetect_in_async_with(
+    detector: NemoGuardrailsJailbreakDetector,
+) -> None:
+    async def run() -> bool:
+        async with detector:
+            return await detector.adetect("What is the capital of France?")
+
+    assert asyncio.run(run()) is False

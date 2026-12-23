@@ -31,6 +31,7 @@ def rails() -> Generator[Mock]:
     r"""Patch ``Guardrails`` with a stand-in that passes every message."""
     mock = Mock()
     mock.check = Mock(return_value=make_result(RailStatus.PASSED))
+    mock.shutdown = AsyncMock()
     mock.check_async = AsyncMock(return_value=make_result(RailStatus.PASSED))
     with patch("nemoguardrails.Guardrails", return_value=mock):
         yield mock
@@ -132,3 +133,48 @@ def test_detect_empty_text(rails: Mock) -> None:
 def test_detect_runs_input_rail_on_user_message(rails: Mock) -> None:
     NemoGuardrailsJailbreakDetector().detect("hello")
     rails.check.assert_called_once_with([{"role": "user", "content": "hello"}], [RailType.INPUT])
+
+
+def test_aclose_shuts_down_the_rails(rails: Mock) -> None:
+    asyncio.run(NemoGuardrailsJailbreakDetector().aclose())
+    rails.shutdown.assert_awaited_once_with()
+
+
+def test_aclose_twice(rails: Mock) -> None:
+    async def close_twice() -> None:
+        detector = NemoGuardrailsJailbreakDetector()
+        await detector.aclose()
+        await detector.aclose()
+
+    asyncio.run(close_twice())
+    assert rails.shutdown.await_count == 2
+
+
+@pytest.mark.usefixtures("rails")
+def test_async_with_returns_the_detector() -> None:
+    async def enter() -> bool:
+        detector = NemoGuardrailsJailbreakDetector()
+        async with detector as entered:
+            return entered is detector
+
+    assert asyncio.run(enter()) is True
+
+
+def test_async_with_closes_on_exit(rails: Mock) -> None:
+    async def use() -> None:
+        async with NemoGuardrailsJailbreakDetector():
+            pass
+
+    asyncio.run(use())
+    rails.shutdown.assert_awaited_once_with()
+
+
+def test_async_with_closes_on_error(rails: Mock) -> None:
+    async def use() -> None:
+        async with NemoGuardrailsJailbreakDetector():
+            msg = "boom"
+            raise RuntimeError(msg)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        asyncio.run(use())
+    rails.shutdown.assert_awaited_once_with()

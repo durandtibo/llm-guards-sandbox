@@ -68,7 +68,9 @@ def main() -> None:
     log_results("Sync API", [detector.detect(m) for m in MESSAGES])
 
     async def check_all() -> list[bool]:
-        return [await detector.adetect(message) for message in MESSAGES]
+        # The async API keeps an HTTP client open: close it when done.
+        async with detector:
+            return [await detector.adetect(message) for message in MESSAGES]
 
     log_results("Async API", asyncio.run(check_all()))
 
