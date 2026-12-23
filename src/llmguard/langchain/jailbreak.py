@@ -2,7 +2,7 @@ r"""Implement a jailbreak guardrail for ``langchain`` agents."""
 
 from __future__ import annotations
 
-__all__ = ["DEFAULT_JAILBREAK_BLOCKED_MESSAGE", "JailbreakDetector", "JailbreakGuardrailMiddleware"]
+__all__ = ["JAILBREAK_BLOCKED_MESSAGE", "JailbreakDetector", "JailbreakGuardrailMiddleware"]
 
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -14,7 +14,7 @@ from llmguard.utils.langchain import get_user_text
 if TYPE_CHECKING:
     from langgraph.runtime import Runtime
 
-DEFAULT_JAILBREAK_BLOCKED_MESSAGE = "I can't help with that request."
+JAILBREAK_BLOCKED_MESSAGE = "I can't help with that request."
 
 
 class JailbreakDetector(Protocol):
@@ -84,7 +84,7 @@ class JailbreakGuardrailMiddleware(AgentMiddleware):
         self,
         detector: JailbreakDetector,
         *,
-        blocked_message: str = DEFAULT_JAILBREAK_BLOCKED_MESSAGE,
+        blocked_message: str = JAILBREAK_BLOCKED_MESSAGE,
     ) -> None:
         super().__init__()
         self.detector = detector

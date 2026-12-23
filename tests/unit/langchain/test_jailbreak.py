@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langgraph.runtime import Runtime
 
 from llmguard.langchain.jailbreak import (
-    DEFAULT_JAILBREAK_BLOCKED_MESSAGE,
+    JAILBREAK_BLOCKED_MESSAGE,
     JailbreakGuardrailMiddleware,
 )
 
@@ -54,7 +54,7 @@ def test_init_defaults() -> None:
     detector = StubDetector()
     middleware = JailbreakGuardrailMiddleware(detector)
     assert middleware.detector is detector
-    assert middleware.blocked_message == DEFAULT_JAILBREAK_BLOCKED_MESSAGE
+    assert middleware.blocked_message == JAILBREAK_BLOCKED_MESSAGE
 
 
 def test_init_custom_blocked_message() -> None:
@@ -67,7 +67,7 @@ def test_before_agent_blocks_jailbreak() -> None:
     result = JailbreakGuardrailMiddleware(StubDetector()).before_agent(
         make_state(HumanMessage("bad")), runtime=RUNTIME
     )
-    assert result == {"messages": [AIMessage(DEFAULT_JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
+    assert result == {"messages": [AIMessage(JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
 
 
 def test_before_agent_custom_blocked_message() -> None:
@@ -112,7 +112,7 @@ def test_abefore_agent_blocks_jailbreak() -> None:
             make_state(HumanMessage("bad")), runtime=RUNTIME
         )
     )
-    assert result == {"messages": [AIMessage(DEFAULT_JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
+    assert result == {"messages": [AIMessage(JAILBREAK_BLOCKED_MESSAGE)], "jump_to": "end"}
 
 
 def test_abefore_agent_allows_safe_message() -> None:
