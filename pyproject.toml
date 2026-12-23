@@ -55,6 +55,7 @@ dependencies = [
 
 [project.optional-dependencies]
 nemoguardrails = ["nemoguardrails>=0.25,<1.0"]
+ollama = ["langchain-ollama>=1.0,<2.0"]
 
 [dependency-groups]
 
