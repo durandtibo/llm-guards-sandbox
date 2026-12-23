@@ -258,3 +258,13 @@ python-version = "3.11"
 [tool.importlinter]
 root_package = "llmguard"
 include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Package layering"
+type = "layers"
+layers = [
+  "llmguard.langchain",
+  "llmguard.jailbreak",
+  "llmguard.testing",
+  "llmguard.utils",
+]
