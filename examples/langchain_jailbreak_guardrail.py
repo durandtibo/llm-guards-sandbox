@@ -21,6 +21,7 @@ import logging
 
 from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
+from rich import get_console
 from rich.console import Console
 from rich.logging import RichHandler
 from rich.markdown import Markdown
@@ -88,7 +89,7 @@ def main() -> None:
         middleware=[JailbreakGuardrailMiddleware(detector)],
     )
 
-    console = Console()
+    console = get_console()
     console.print()
     for message in MESSAGES:
         result = agent.invoke({"messages": [("user", message)]})
