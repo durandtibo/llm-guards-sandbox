@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from llmguards.testing import marks
+from llmguard.testing import marks
 
 if TYPE_CHECKING:
     from collections.abc import Generator

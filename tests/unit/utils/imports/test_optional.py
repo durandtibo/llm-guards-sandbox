@@ -6,12 +6,12 @@ from unittest.mock import patch
 import pytest
 from coola.utils.imports import MissingPackageError, clear_availability_caches
 
-from llmguards.utils.imports import check_nemoguardrails, is_nemoguardrails_available
+from llmguard.utils.imports import check_nemoguardrails, is_nemoguardrails_available
 
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-MODULE = "llmguards.utils.imports.optional"
+MODULE = "llmguard.utils.imports.optional"
 
 
 @pytest.fixture(autouse=True)

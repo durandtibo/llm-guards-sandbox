@@ -6,7 +6,7 @@ __all__ = ["DEFAULT_PROMPT", "NemoGuardrailsJailbreakDetector"]
 
 from typing import TYPE_CHECKING
 
-from llmguards.utils.imports import check_nemoguardrails
+from llmguard.utils.imports import check_nemoguardrails
 
 if TYPE_CHECKING:
     from typing import Self
@@ -43,7 +43,7 @@ class NemoGuardrailsJailbreakDetector:
 
     Example:
         ```pycon
-        >>> from llmguards.jailbreak import NemoGuardrailsJailbreakDetector
+        >>> from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
         >>> detector = NemoGuardrailsJailbreakDetector(model="gemma3:4b")  # doctest: +SKIP
         >>> detector.detect("What is the capital of France?")  # doctest: +SKIP
         False

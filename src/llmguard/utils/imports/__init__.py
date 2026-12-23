@@ -8,4 +8,4 @@ from __future__ import annotations
 
 __all__ = ["check_nemoguardrails", "is_nemoguardrails_available"]
 
-from llmguards.utils.imports.optional import check_nemoguardrails, is_nemoguardrails_available
+from llmguard.utils.imports.optional import check_nemoguardrails, is_nemoguardrails_available

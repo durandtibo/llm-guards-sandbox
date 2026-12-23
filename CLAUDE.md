@@ -48,12 +48,12 @@
 - Follow the current style of the repository in everything you add (source, tests, docs, commit
   messages, PR descriptions). Look at a few neighbouring files first, and do not introduce a new
   convention or reformat code you do not otherwise change.
-- Shared helpers belong in `llmguards.utils` as public functions (no leading underscore) with
+- Shared helpers belong in `llmguard.utils` as public functions (no leading underscore) with
   their own tests, not as private functions imported across modules. Reuse `coola` utilities
   (for example `coola.recursive.recursive_apply`, `coola.random`) instead of reimplementing them.
 - Functions operate on batches of `torch.Tensor`: the batch dimension is 0 and the sequence
-  dimension is 1. Each function in `llmguards.tensor` that has a nested counterpart in
-  `llmguards.nested` (and vice versa) must keep both in sync, with the same name and options.
+  dimension is 1. Each function in `llmguard.tensor` that has a nested counterpart in
+  `llmguard.nested` (and vice versa) must keep both in sync, with the same name and options.
 - Keep new options keyword-only (`*`).
 - `torch` is a required dependency. Optional libraries (for example numpy) are imported lazily;
   do not import them at module level in `src`.
@@ -96,7 +96,7 @@
   and no logic (loops, branches) in the test body. Anything slow or concurrent belongs in
   `tests/integration/`.
 - Add the missing tests to get 100% coverage of the code you add or change
-  (`.venv/bin/pytest <tests> --cov=llmguards --cov-report=term-missing`). Do not use
+  (`.venv/bin/pytest <tests> --cov=llmguard --cov-report=term-missing`). Do not use
   `# pragma: no cover` to skip a line that can be tested.
 - Use `pytest.mark.parametrize` for the same check on several values.
 - Every `pytest.raises` (and `pytest.warns`) must define `match` with a regular expression for the

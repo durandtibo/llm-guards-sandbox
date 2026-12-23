@@ -25,7 +25,7 @@ def is_nemoguardrails_available() -> bool:
 
     Example:
         ```pycon
-        >>> from llmguards.utils.imports import is_nemoguardrails_available
+        >>> from llmguard.utils.imports import is_nemoguardrails_available
         >>> is_nemoguardrails_available()
 
         ```
@@ -42,7 +42,7 @@ def check_nemoguardrails() -> None:
 
     Example:
         ```pycon
-        >>> from llmguards.utils.imports import check_nemoguardrails
+        >>> from llmguard.utils.imports import check_nemoguardrails
         >>> check_nemoguardrails()
 
         ```

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from coola.testing.marks import requires
 
-from llmguards.utils.imports import is_nemoguardrails_available
+from llmguard.utils.imports import is_nemoguardrails_available
 
 if TYPE_CHECKING:
     from collections.abc import Callable
