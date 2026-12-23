@@ -18,11 +18,11 @@ from __future__ import annotations
 
 import argparse
 import logging
+from typing import TYPE_CHECKING
 
 from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
 from rich import get_console
-from rich.console import Console
 from rich.logging import RichHandler
 from rich.markdown import Markdown
 from rich.panel import Panel
@@ -30,6 +30,9 @@ from rich.panel import Panel
 from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
 from llmguard.langchain import JailbreakGuardrailMiddleware
 from llmguard.langchain.jailbreak import DEFAULT_BLOCKED_MESSAGE
+
+if TYPE_CHECKING:
+    from rich.console import Console
 
 logger = logging.getLogger(__name__)
 
