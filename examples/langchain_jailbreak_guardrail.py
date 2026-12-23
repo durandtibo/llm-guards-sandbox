@@ -28,7 +28,7 @@ from rich.panel import Panel
 
 from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
 from llmguard.langchain import EnglishGuardrailMiddleware, JailbreakGuardrailMiddleware
-from llmguard.langchain.jailbreak import DEFAULT_BLOCKED_MESSAGE
+from llmguard.langchain.jailbreak import DEFAULT_JAILBREAK_BLOCKED_MESSAGE
 from llmguard.langchain.language import NON_ENGLISH_MESSAGE
 
 if TYPE_CHECKING:
@@ -59,7 +59,7 @@ def print_exchange(console: Console, message: str, answer: str) -> None:
         answer: The answer of the agent.
     """
     reason = {
-        DEFAULT_BLOCKED_MESSAGE: "the jailbreak guardrail",
+        DEFAULT_JAILBREAK_BLOCKED_MESSAGE: "the jailbreak guardrail",
         NON_ENGLISH_MESSAGE: "the English guardrail",
     }.get(answer)
     blocked = reason is not None
