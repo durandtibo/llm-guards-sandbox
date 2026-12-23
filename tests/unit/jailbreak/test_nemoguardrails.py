@@ -28,7 +28,8 @@ def make_result(status: Any) -> Any:
 
 @pytest.fixture
 def rails() -> Generator[Mock]:
-    r"""Patch ``Guardrails`` with a stand-in that passes every message."""
+    r"""Patch ``Guardrails`` with a stand-in that passes every
+    message."""
     mock = Mock()
     mock.check = Mock(return_value=make_result(RailStatus.PASSED))
     mock.shutdown = AsyncMock()

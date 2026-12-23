@@ -1,4 +1,5 @@
-r"""Demo of the jailbreak detection with ``nemoguardrails`` and ``ollama``.
+r"""Demo of the jailbreak detection with ``nemoguardrails`` and
+``ollama``.
 
 No API key is needed: the messages are checked by a local model.
 ``rich`` is installed with ``nemoguardrails``.
