@@ -1,6 +1,6 @@
 tasklib:
   package:
-    name: llmguards
+    name: llmguard
   groups:
     install: dev,docs
     update: dev,docs

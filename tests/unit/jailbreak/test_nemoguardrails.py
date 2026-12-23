@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from coola.utils.imports import MissingPackageError
 
-from llmguards.jailbreak import DEFAULT_PROMPT, NemoGuardrailsJailbreakDetector
+from llmguard.jailbreak import DEFAULT_PROMPT, NemoGuardrailsJailbreakDetector
 
 options = pytest.importorskip("nemoguardrails.rails.llm.options")
 RailsResult, RailStatus, RailType = options.RailsResult, options.RailStatus, options.RailType
@@ -15,7 +15,7 @@ RailsResult, RailStatus, RailType = options.RailsResult, options.RailStatus, opt
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-MODULE = "llmguards.jailbreak.nemoguardrails"
+MODULE = "llmguard.jailbreak.nemoguardrails"
 
 
 def run(text: str) -> bool:

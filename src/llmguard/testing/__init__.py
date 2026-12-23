@@ -1,7 +1,7 @@
 r"""Provide ``pytest`` marks to test code that has optional
 dependencies (e.g. ``nemoguardrails``).
 
-Import a mark from ``llmguards.testing.marks`` and use it as a test
+Import a mark from ``llmguard.testing.marks`` and use it as a test
 decorator, e.g. ``@nemoguardrails_available`` skips the test unless
 ``nemoguardrails`` is installed.
 

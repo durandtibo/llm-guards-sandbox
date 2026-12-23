@@ -20,7 +20,7 @@ import logging
 
 from rich.logging import RichHandler
 
-from llmguards.jailbreak import NemoGuardrailsJailbreakDetector
+from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
 
 logger = logging.getLogger(__name__)
 

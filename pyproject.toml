@@ -8,12 +8,12 @@ build-backend = "hatchling.build"
 only-include = ["src", "tests"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/llmguards"]
+packages = ["src/llmguard"]
 
 [tool.hatch.metadata.hooks.autoextras]
 
 [project]
-name = "llmguards"
+name = "llmguard"
 version = "0.0.1a0"
 description = "Repo to explore LLM guards"
 readme = "README.md"
@@ -97,7 +97,7 @@ source = ["src", "*/site-packages"]
 
 [tool.coverage.run]
 branch = true
-source = ["llmguards"]
+source = ["llmguard"]
 
 [tool.coverage.report]
 show_missing = true
@@ -229,7 +229,7 @@ max-doc-length = 72
 [tool.ruff.lint.isort]
 force-sort-within-sections = false
 combine-as-imports = true
-known-first-party = ["llmguards"]
+known-first-party = ["llmguard"]
 
 [tool.ruff.lint.flake8-import-conventions]
 [tool.ruff.lint.flake8-import-conventions.aliases]
@@ -248,5 +248,5 @@ include = ["src", "tests", "dev"]
 python-version = "3.11"
 
 [tool.importlinter]
-root_package = "llmguards"
+root_package = "llmguard"
 include_external_packages = false

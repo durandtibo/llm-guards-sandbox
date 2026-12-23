@@ -6,8 +6,8 @@ import urllib.request
 
 import pytest
 
-from llmguards.jailbreak import NemoGuardrailsJailbreakDetector
-from llmguards.testing.marks import nemoguardrails_available
+from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
+from llmguard.testing.marks import nemoguardrails_available
 
 MODEL = "gemma3:4b"
 
