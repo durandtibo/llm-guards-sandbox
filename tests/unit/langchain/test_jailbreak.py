@@ -4,13 +4,12 @@ import asyncio
 
 import pytest
 from langchain.agents.middleware import AgentState
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langgraph.runtime import Runtime
 
 from llmguard.langchain.jailbreak import (
     DEFAULT_BLOCKED_MESSAGE,
     JailbreakGuardrailMiddleware,
-    _get_user_text,
 )
 
 
@@ -44,34 +43,6 @@ RUNTIME = Runtime()
 
 def make_state(*messages: AnyMessage) -> AgentState:
     return AgentState(messages=list(messages))
-
-
-###########################################
-#     Tests for _get_user_text            #
-###########################################
-
-
-def test_get_user_text_human_message() -> None:
-    assert _get_user_text(make_state(HumanMessage("hello"))) == "hello"
-
-
-def test_get_user_text_uses_last_message() -> None:
-    state = make_state(HumanMessage("first"), AIMessage("answer"), HumanMessage("second"))
-    assert _get_user_text(state) == "second"
-
-
-def test_get_user_text_content_blocks() -> None:
-    message = HumanMessage(content=[{"type": "text", "text": "a"}, {"type": "text", "text": "b"}])
-    assert _get_user_text(make_state(message)) == "ab"
-
-
-def test_get_user_text_empty_messages() -> None:
-    assert _get_user_text(make_state()) is None
-
-
-@pytest.mark.parametrize("message", [AIMessage("hi"), SystemMessage("rules")])
-def test_get_user_text_not_user_message(message: AnyMessage) -> None:
-    assert _get_user_text(make_state(HumanMessage("hello"), message)) is None
 
 
 #################################################

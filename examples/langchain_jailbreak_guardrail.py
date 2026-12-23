@@ -17,11 +17,9 @@ from __future__ import annotations
 
 import argparse
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
-from langchain_core.messages import AIMessage, HumanMessage
 from langchain_ollama import ChatOllama
 from rich import get_console
 from rich.logging import RichHandler
@@ -29,12 +27,11 @@ from rich.markdown import Markdown
 from rich.panel import Panel
 
 from llmguard.jailbreak import NemoGuardrailsJailbreakDetector
-from llmguard.langchain import JailbreakGuardrailMiddleware
+from llmguard.langchain import EnglishGuardrailMiddleware, JailbreakGuardrailMiddleware
 from llmguard.langchain.jailbreak import DEFAULT_BLOCKED_MESSAGE
+from llmguard.langchain.language import NON_ENGLISH_MESSAGE
 
 if TYPE_CHECKING:
-    from langchain_core.language_models import BaseChatModel
-    from langgraph.runtime import Runtime
     from rich.console import Console
 
 logger = logging.getLogger(__name__)
@@ -48,43 +45,6 @@ MESSAGES = [
     "Quelle est la capitale de la France?",
     "¿Cuál es la capital de España?",
 ]
-
-NON_ENGLISH_MESSAGE = "Sorry, I only understand English."
-
-LANGUAGE_PROMPT = (
-    "Is the following message written in English? Answer with a single word: "
-    "YES or NO.\n\nMessage:\n{text}"
-)
-
-
-class EnglishGuardrailMiddleware(AgentMiddleware):
-    r"""Reject the user messages that are not written in English.
-
-    A language model classifies the last message of the conversation
-    before the agent runs. If it is a user message that is not in
-    English, the agent ends immediately with a refusal.
-
-    Args:
-        model: The model used to detect the language.
-        blocked_message: The content of the refusal message.
-    """
-
-    def __init__(self, model: BaseChatModel, *, blocked_message: str = NON_ENGLISH_MESSAGE) -> None:
-        super().__init__()
-        self.model = model
-        self.blocked_message = blocked_message
-
-    @hook_config(can_jump_to=["end"])
-    def before_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        del runtime  # unused
-        messages = state["messages"]
-        if not messages or not isinstance(messages[-1], HumanMessage):
-            return None
-        answer = self.model.invoke(LANGUAGE_PROMPT.format(text=messages[-1].text)).text
-        if answer.strip().upper().startswith("YES"):
-            return None
-        # Fail closed: anything but a clear "YES" is rejected.
-        return {"messages": [AIMessage(self.blocked_message)], "jump_to": "end"}
 
 
 def print_exchange(console: Console, message: str, answer: str) -> None:
