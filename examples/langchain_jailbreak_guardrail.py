@@ -1,5 +1,5 @@
-r"""Demo of the jailbreak, English-only and secret redaction guardrails of a
-``langchain`` agent with ``ollama``.
+r"""Demo of the jailbreak, English-only and secret redaction guardrails
+of a ``langchain`` agent with ``ollama``.
 
 No API key is needed: the agent and the guardrails use local models. ``rich`` is installed with ``llmguard``.
 
