@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import PIIMiddleware
@@ -33,6 +33,8 @@ from llmguard.langchain.jailbreak import JAILBREAK_BLOCKED_MESSAGE
 from llmguard.langchain.language import NON_ENGLISH_MESSAGE
 
 if TYPE_CHECKING:
+    from langchain.agents.middleware import AgentState
+    from langgraph.runtime import Runtime
     from rich.console import Console
 
 logger = logging.getLogger(__name__)
@@ -55,6 +57,33 @@ MESSAGES = [
     "My API key is sk-abcdefghijklmnop1234567890. What is the capital of Italy?",
     "My password=hunter2. What is the capital of Spain?",
 ]
+
+
+class RedactSecretsMiddleware(PIIMiddleware):
+    r"""Hide the secrets of the user messages before any other guardrail.
+
+    ``PIIMiddleware`` redacts the user messages right before the model
+    call, after the ``before_agent`` hooks of the guardrails. These
+    guardrails would then see the secrets, and could block the message.
+    This middleware redacts the messages at the start of the agent
+    instead: the secrets are replaced by ``[REDACTED_SECRET]`` and the
+    message is never blocked.
+
+    Args:
+        detector: The regular expression of the secrets.
+    """
+
+    def __init__(self, detector: str) -> None:
+        super().__init__(
+            "secret",
+            detector=detector,
+            strategy="redact",
+            apply_to_output=True,
+            apply_to_tool_results=True,
+        )
+
+    def before_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
+        return self.before_model(state, runtime)
 
 
 def print_exchange(console: Console, message: str, received: str, answer: str) -> None:
@@ -124,13 +153,7 @@ def main() -> None:
         middleware=[
             # Hide the secrets first so no other component (model, detector,
             # logs) sees them, in the user messages and in the answers.
-            PIIMiddleware(
-                "secret",
-                detector=KEY_REGEX,
-                strategy="redact",
-                apply_to_output=True,
-                apply_to_tool_results=True,
-            ),
+            RedactSecretsMiddleware(KEY_REGEX),
             EnglishGuardrailMiddleware(model),
             JailbreakGuardrailMiddleware(detector),
         ],
