@@ -57,15 +57,18 @@ MESSAGES = [
 ]
 
 
-def print_exchange(console: Console, message: str, answer: str) -> None:
+def print_exchange(console: Console, message: str, received: str, answer: str) -> None:
     r"""Print a user message and the answer of the agent in panels.
 
     The panel of the answer is green, or red if the guardrail blocked
-    the message.
+    the message. A second panel shows the message as received by the
+    agent when the secret guardrail changed it.
 
     Args:
         console: The console used to print.
         message: The message sent by the user.
+        received: The message as received by the agent, after the
+            redaction of the secrets.
         answer: The answer of the agent.
     """
     reason = {
@@ -74,6 +77,15 @@ def print_exchange(console: Console, message: str, answer: str) -> None:
     }.get(answer)
     blocked = reason is not None
     console.print(Panel(message, title="User", title_align="left", border_style="cyan"))
+    if received != message:
+        console.print(
+            Panel(
+                received,
+                title="Received by the agent - secrets REDACTED",
+                title_align="left",
+                border_style="yellow",
+            )
+        )
     console.print(
         Panel(
             Markdown(answer),
@@ -129,7 +141,9 @@ def main() -> None:
     console.print()
     for message in MESSAGES:
         result = agent.invoke({"messages": [("user", message)]})
-        print_exchange(console, message, result["messages"][-1].text)
+        # The first message of the state is the user message after the middlewares.
+        received = result["messages"][0].text
+        print_exchange(console, message, received, result["messages"][-1].text)
 
 
 if __name__ == "__main__":
