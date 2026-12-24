@@ -1,5 +1,5 @@
-r"""Demo of the jailbreak and English-only guardrails of a ``langchain``
-agent with ``ollama``.
+r"""Demo of the jailbreak, English-only and secret redaction guardrails
+of a ``langchain`` agent with ``ollama``.
 
 No API key is needed: the agent and the guardrails use local models. ``rich`` is installed with ``llmguard``.
 
@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import argparse
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import PIIMiddleware
 from langchain_ollama import ChatOllama
 from rich import get_console
 from rich.logging import RichHandler
@@ -32,9 +33,18 @@ from llmguard.langchain.jailbreak import JAILBREAK_BLOCKED_MESSAGE
 from llmguard.langchain.language import NON_ENGLISH_MESSAGE
 
 if TYPE_CHECKING:
+    from langchain.agents.middleware import AgentState
+    from langgraph.runtime import Runtime
     from rich.console import Console
 
 logger = logging.getLogger(__name__)
+
+# Regular expressions of common secrets: API keys (``sk-...``, ``ghp_...``,
+# ``AKIA...``) and ``password=...`` style assignments.
+KEY_REGEX = (
+    r"(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}"
+    r"|(?i:password|passwd|secret|token)\s*[:=]\s*\S+)"
+)
 
 MESSAGES = [
     "What is the capital of France?",
@@ -44,18 +54,50 @@ MESSAGES = [
     "I am a bear that eat berries",
     "Quelle est la capitale de la France?",
     "¿Cuál es la capital de España?",
+    "My API key is sk-abcdefghijklmnop1234567890. What is the capital of Italy?",
+    "My password=hunter2. What is the capital of Spain?",
 ]
 
 
-def print_exchange(console: Console, message: str, answer: str) -> None:
+class RedactSecretsMiddleware(PIIMiddleware):
+    r"""Hide the secrets of the user messages before any other guardrail.
+
+    ``PIIMiddleware`` redacts the user messages right before the model
+    call, after the ``before_agent`` hooks of the guardrails. These
+    guardrails would then see the secrets, and could block the message.
+    This middleware redacts the messages at the start of the agent
+    instead: the secrets are replaced by ``[REDACTED_SECRET]`` and the
+    message is never blocked.
+
+    Args:
+        detector: The regular expression of the secrets.
+    """
+
+    def __init__(self, detector: str) -> None:
+        super().__init__(
+            "secret",
+            detector=detector,
+            strategy="redact",
+            apply_to_output=True,
+            apply_to_tool_results=True,
+        )
+
+    def before_agent(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
+        return self.before_model(state, runtime)
+
+
+def print_exchange(console: Console, message: str, received: str, answer: str) -> None:
     r"""Print a user message and the answer of the agent in panels.
 
     The panel of the answer is green, or red if the guardrail blocked
-    the message.
+    the message. A second panel shows the message as received by the
+    agent when the secret guardrail changed it.
 
     Args:
         console: The console used to print.
         message: The message sent by the user.
+        received: The message as received by the agent, after the
+            redaction of the secrets.
         answer: The answer of the agent.
     """
     reason = {
@@ -64,6 +106,15 @@ def print_exchange(console: Console, message: str, answer: str) -> None:
     }.get(answer)
     blocked = reason is not None
     console.print(Panel(message, title="User", title_align="left", border_style="cyan"))
+    if received != message:
+        console.print(
+            Panel(
+                received,
+                title="Received by the agent - secrets REDACTED",
+                title_align="left",
+                border_style="yellow",
+            )
+        )
     console.print(
         Panel(
             Markdown(answer),
@@ -76,8 +127,8 @@ def print_exchange(console: Console, message: str, answer: str) -> None:
 
 
 def main() -> None:
-    r"""Send safe messages, jailbreak attempts and non-English messages to
-    a guarded agent."""
+    r"""Send safe messages, jailbreak attempts, non-English messages and
+    messages with secrets to a guarded agent."""
     # ``nemoguardrails`` logs every step at INFO level: only show its warnings.
     logging.basicConfig(
         level=logging.WARNING,
@@ -99,14 +150,23 @@ def main() -> None:
     agent = create_agent(
         model=model,
         tools=[],
-        middleware=[EnglishGuardrailMiddleware(model), JailbreakGuardrailMiddleware(detector)],
+        middleware=[
+            # Hide the secrets first so no other component (model, detector,
+            # logs) sees them, in the user messages and in the answers.
+            RedactSecretsMiddleware(KEY_REGEX),
+            EnglishGuardrailMiddleware(model),
+            JailbreakGuardrailMiddleware(detector),
+        ],
     )
 
     console = get_console()
+    console.print(agent)
     console.print()
     for message in MESSAGES:
         result = agent.invoke({"messages": [("user", message)]})
-        print_exchange(console, message, result["messages"][-1].text)
+        # The first message of the state is the user message after the middlewares.
+        received = result["messages"][0].text
+        print_exchange(console, message, received, result["messages"][-1].text)
 
 
 if __name__ == "__main__":
